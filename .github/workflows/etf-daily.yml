@@ -14,6 +14,10 @@ on:
         description: '补跑日期 YYYYMMDD（留空则跑当天）'
         required: false
         default: ''
+      force_push:
+        description: '强制推送（true=即使数据非今天也推送，仅用于测试推送链路）'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -54,7 +58,13 @@ jobs:
           WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
           DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         # 不是今天的日期就跳过，避免周末/节假日重复推昨天的报告
-        run: python scripts/wxpusher_push.py --skip-if-stale --skip-if-pushed
+        run: |
+          if [ "${{ github.event.inputs.force_push }}" = "true" ]; then
+            echo "[测试] 强制推送模式"
+            python scripts/wxpusher_push.py
+          else
+            python scripts/wxpusher_push.py --skip-if-stale --skip-if-pushed
+          fi
 
       - name: 提交数据变更
         run: |
