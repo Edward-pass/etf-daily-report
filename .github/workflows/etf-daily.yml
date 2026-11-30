@@ -4,7 +4,10 @@ name: ETF 日报推送
 # 手动触发时可填日期，补跑历史某一天
 on:
   schedule:
+    # 18:00 / 19:30 / 21:00（北京时间）三次兜底：数据源发布有延迟，靠 --skip-if-stale 与 --skip-if-pushed 保证只推一次
     - cron: '0 10 * * 1-5'
+    - cron: '30 11 * * 1-5'
+    - cron: '0 13 * * 1-5'
   workflow_dispatch:
     inputs:
       date:
@@ -51,13 +54,13 @@ jobs:
           WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
           DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         # 不是今天的日期就跳过，避免周末/节假日重复推昨天的报告
-        run: python scripts/wxpusher_push.py --skip-if-stale
+        run: python scripts/wxpusher_push.py --skip-if-stale --skip-if-pushed
 
       - name: 提交数据变更
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data/etf_shares.json
+          git add docs/data/
           if git diff --staged --quiet; then
             echo "数据无变化，跳过提交"
           else

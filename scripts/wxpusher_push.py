@@ -18,6 +18,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                          "docs", "data", "etf_shares.json")
+PUSH_MARKER = os.path.join(os.path.dirname(DATA_FILE), ".last_push")
 CONFIG_FILE = os.path.join(ROOT, "config.env")
 DASHBOARD = os.environ.get("DASHBOARD_URL", "https://digger-yu.github.io/etf/")
 API = "https://wxpusher.zjiecode.com/api/send/message"
@@ -241,6 +242,8 @@ def main():
     ap.add_argument("--alert", metavar="MSG")
     ap.add_argument("--skip-if-stale", action="store_true",
                     help="最新数据不是今天时跳过推送（GitHub Actions 用，避免节假日重复推）")
+    ap.add_argument("--skip-if-pushed", action="store_true",
+                    help="同一日期已推送过则跳过（配合多次兜底 cron 用）")
     args = ap.parse_args()
     cfg = load_config()
 
@@ -253,10 +256,26 @@ def main():
     if args.skip_if_stale and latest != datetime.date.today().isoformat():
         print(f"[skip] 最新数据为 {latest}，非今日，跳过推送（可能非交易日或数据未更新）")
         sys.exit(0)
+    if args.skip_if_pushed and os.path.exists(PUSH_MARKER):
+        try:
+            pushed = open(PUSH_MARKER, encoding="utf-8").read().strip()
+        except OSError:
+            pushed = ""
+        if pushed == latest:
+            print(f"[skip] {latest} 已推送过，跳过重复推送")
+            sys.exit(0)
+
     if not content:
         latest, content = "-", "## ETF 日报\n\nETF 数据为空，今日无可用数据。"
 
     ok = send(content, f"ETF日报 {latest}", cfg, args.dry_run)
+    if ok and not args.dry_run and args.skip_if_pushed:
+        try:
+            os.makedirs(os.path.dirname(PUSH_MARKER), exist_ok=True)
+            with open(PUSH_MARKER, "w", encoding="utf-8") as f:
+                f.write(latest)
+        except OSError as e:
+            print(f"[warn] 写入推送标记失败: {e}")
     sys.exit(0 if ok else 1)
 
 
