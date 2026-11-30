@@ -474,7 +474,7 @@ def update_data_file(filepath: str = None, date_str: str = None):
 
     # 更新数据
     data["records"][date_key] = daily_data
-    data["last_update"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data["last_update"] = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")  # 北京时间
 
     # 按日期排序
     sorted_records = dict(sorted(data["records"].items()))

@@ -199,7 +199,7 @@ def backfill_all(start_date: str, end_date: str, filepath: str = None):
     # 按日期排序
     sorted_records = dict(sorted(data["records"].items()))
     data["records"] = sorted_records
-    data["last_update"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    data["last_update"] = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")  # 北京时间
 
     total_dates = len(data["records"])
 
