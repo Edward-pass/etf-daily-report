@@ -1,0 +1,66 @@
+name: ETF 日报推送
+
+# 每天北京时间 18:00（UTC 10:00）自动抓取 ETF 数据并通过 WxPusher 推送到微信
+# 手动触发时可填日期，补跑历史某一天
+on:
+  schedule:
+    - cron: '0 10 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '补跑日期 YYYYMMDD（留空则跑当天）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etf-daily
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: 安装依赖
+        run: pip install -r scripts/requirements.txt
+
+      - name: 抓取 ETF 份额与净值数据
+        env:
+          TQDM_DISABLE: '1'
+        run: |
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            python scripts/fetch_data.py ${{ github.event.inputs.date }}
+          else
+            python scripts/fetch_data.py
+          fi
+
+      - name: 推送日报到微信
+        env:
+          WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
+          WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
+          DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        # 不是今天的日期就跳过，避免周末/节假日重复推昨天的报告
+        run: python scripts/wxpusher_push.py --skip-if-stale
+
+      - name: 提交数据变更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/etf_shares.json
+          if git diff --staged --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore: 更新 ETF 数据 $(date -u '+%Y-%m-%d')"
+            git push
+          fi
