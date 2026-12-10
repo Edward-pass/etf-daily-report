@@ -1,5 +1,5 @@
 {
-  "last_update": "2026-12-09 22:39:59",
+  "last_update": "2026-12-10 19:26:54",
   "records": {
     "2025-05-06": {
       "上证50": {
@@ -5886,6 +5886,108 @@
         "shares": 67.6342,
         "nav": 1.2093,
         "aum": 81.79
+      }
+    },
+    "2026-12-10": {
+      "半导体": {
+        "shares": 1420.6379,
+        "nav": null,
+        "aum": null
+      },
+      "创业板指": {
+        "shares": 1742.0256,
+        "nav": null,
+        "aum": null
+      },
+      "科创半导体": {
+        "shares": 1035.6277,
+        "nav": null,
+        "aum": null
+      },
+      "创新药": {
+        "shares": 1130.1903,
+        "nav": null,
+        "aum": null
+      },
+      "有色金属": {
+        "shares": 354.9735,
+        "nav": null,
+        "aum": null
+      },
+      "黄金": {
+        "shares": 389.5392,
+        "nav": 7.7023,
+        "aum": 3000.35
+      },
+      "国证2000": {
+        "shares": 7.2806,
+        "nav": null,
+        "aum": null
+      },
+      "中证1000": {
+        "shares": 419.5431,
+        "nav": null,
+        "aum": null
+      },
+      "双创50": {
+        "shares": 25.8293,
+        "nav": null,
+        "aum": null
+      },
+      "中证500": {
+        "shares": 284.0244,
+        "nav": null,
+        "aum": null
+      },
+      "芯片": {
+        "shares": 442.1919,
+        "nav": null,
+        "aum": null
+      },
+      "深证100": {
+        "shares": 15.1115,
+        "nav": 2.7205,
+        "aum": 41.11
+      },
+      "科创100": {
+        "shares": 138.4899,
+        "nav": null,
+        "aum": null
+      },
+      "光伏": {
+        "shares": 151.077,
+        "nav": null,
+        "aum": null
+      },
+      "沪深300": {
+        "shares": 1665.1983,
+        "nav": 4.0932,
+        "aum": 6815.99
+      },
+      "科创芯片": {
+        "shares": 723.3876,
+        "nav": null,
+        "aum": null
+      },
+      "中证A500": {
+        "shares": 1911.3276,
+        "nav": null,
+        "aum": null
+      },
+      "科创50": {
+        "shares": 2001.6732,
+        "nav": null,
+        "aum": null
+      },
+      "机器人": {
+        "shares": 574.6293,
+        "nav": null,
+        "aum": null
+      },
+      "上证50": {
+        "shares": 273.2772,
+        "nav": null,
+        "aum": null
       }
     }
   },
